@@ -24,24 +24,81 @@ a { color: inherit; text-decoration: none; }
 a:hover, nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .24em; }
 a:focus-visible { outline: 2px solid #b6e8cd; outline-offset: 6px; border-radius: 2px; }
 .shell { width: min(100%, var(--shell)); margin-inline: auto; padding-inline: var(--gutter); }
-.backdrop { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background: var(--jade); }
-.backdrop-portrait {
-  position: absolute;
-  inset: 0 0 0 47%;
+.backdrop {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 48%);
-  mask-image: linear-gradient(90deg, transparent, #000 48%);
-  opacity: .8;
+  pointer-events: none;
+  background: #020c08;
+  filter: brightness(.68);
 }
-.backdrop-portrait img {
+/* Resolution-independent emerald mesh. Only transforms animate, so the
+   browser can composite the gradients without repainting every frame. */
+.backdrop::before,
+.backdrop::after,
+.mesh-cloud {
+  content: "";
   position: absolute;
-  top: 50%;
-  right: 0;
-  width: max(278%, 80vh);
-  width: max(278%, 80svh);
-  max-width: none;
-  height: auto;
-  transform: translateY(-50%);
+  inset: -18%;
+  filter: blur(60px);
+  will-change: transform;
+}
+.backdrop::before {
+  background:
+    radial-gradient(ellipse at 86% 18%, #207b4f 0%, #0c422c 18%, transparent 43%),
+    radial-gradient(ellipse at 60% 88%, #155a3b 0%, #082b1e 24%, transparent 52%),
+    radial-gradient(ellipse at 5% 38%, #061b12 0%, transparent 55%);
+  animation: mesh-drift 13s ease-in-out infinite alternate;
+}
+.backdrop::after {
+  background:
+    linear-gradient(90deg, #020c08e6 0%, #020c0899 28%, transparent 64%),
+    radial-gradient(ellipse at 100% 100%,
+      #020a07 0%, #03100b 34%, #08291b 44%, #1c6b46 49%,
+      #105435 53%, #082e1e80 61%, transparent 72%);
+  transform-origin: 80% 65%;
+  animation: mesh-flow 17s ease-in-out -6s infinite alternate;
+}
+.mesh-cloud {
+  z-index: 1;
+  opacity: .55;
+  inset: 12% -12% -24% 24%;
+  background: radial-gradient(ellipse at 60% 55%,
+    #32a76a99 0%, #16814b66 15%, #0c482d33 32%, transparent 58%);
+  filter: blur(90px);
+  animation: mesh-cloud-float 11s ease-in-out -4s infinite alternate;
+}
+/* Static, tiled procedural grain stays crisp on high-density screens.
+   A faint micro-dot pattern gives the noise a more technical texture. */
+.mesh-grain {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  opacity: .35;
+  mix-blend-mode: soft-light;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='grain' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23808080' filter='url(%23grain)' d='M0 0h180v180H0z'/%3E%3C/svg%3E"),
+    radial-gradient(circle, #c0ffd2 0 .5px, transparent .75px);
+  background-size: 180px 180px, 4px 4px;
+}
+@keyframes mesh-drift {
+  from { transform: translate3d(-7%, -6%, 0) rotate(-8deg) scale(1.02); }
+  to { transform: translate3d(7%, 7%, 0) rotate(10deg) scale(1.12); }
+}
+@keyframes mesh-flow {
+  from { transform: translate3d(6%, -6%, 0) rotate(-10deg) scale(1.04); }
+  to { transform: translate3d(-7%, 6%, 0) rotate(9deg) scale(1.14); }
+}
+@keyframes mesh-cloud-float {
+  from { transform: translate3d(16%, -25%, 0) rotate(-18deg) scale(.8, 1.15); }
+  to { transform: translate3d(-22%, 18%, 0) rotate(22deg) scale(1.2, .85); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop::before, .backdrop::after, .mesh-cloud {
+    animation: none;
+    will-change: auto;
+  }
 }
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 100px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 600; }
@@ -87,7 +144,6 @@ nav a[aria-current="page"] { color: var(--text); }
 .help-panel p + p { margin-top: 1em; }
 .help-panel li + li { margin-top: 8px; }
 .help-panel a { overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .2em; }
-@media (min-width: 1500px) { .backdrop-portrait { left: 49%; } }
 @media (max-width: 1000px) {
   .hero-break { display: none; }
   .hero-copy { padding-top: 18px; }
@@ -97,7 +153,7 @@ nav a[aria-current="page"] { color: var(--text); }
   .credit { min-height: 110px; }
 }
 @media (max-width: 700px) {
-  .backdrop-portrait { left: 22%; opacity: .55; }
+  .backdrop::before { opacity: .7; }
   .site-header { min-height: 87px; }
   .brand { gap: 9px; font-size: 18px; }
   .site-header nav { gap: 12px; font-size: 13px; }
