@@ -123,7 +123,7 @@ h2 { font-size: clamp(28px, 3vw, 43px); line-height: 1.18; }
 .store-pending { display: none; border: 1px solid #7e9a8b; padding: 18px 22px; border-radius: 12px; background: #07120dcc; color: #edf5ee; font-weight: 600; }
 [data-store="pending"] .store-badge { display: none; }
 [data-store="pending"] .store-pending { display: inline-block; }
-.app-window { width: 100%; height: auto; border: 1px solid #b4d3c329; border-radius: 19px; box-shadow: 0 22px 60px #0008; }
+.app-window { width: 100%; height: auto; border: 1px solid #b4d3c329; border-radius: 2.87% / 2.51%; box-shadow: 0 22px 60px #0008; }
 .comparison { padding-block: 60px 40px; }
 .comparison p { margin-top: 12px; color: #b3cabb; font-size: 20px; line-height: 1.55; }
 .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.5vw, 36px); margin-top: 44px; }
